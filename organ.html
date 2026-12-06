@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فروشگاه ارگانیک خانم داودی | سفارش آنلاین</title>
+    <!-- فونت فارسی وزیرمتن -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        /* تنظیمات پایه */
+        :root {
+            --primary-color: #558b2f;
+            --secondary-color: #f9a825;
+            --accent-color: #8d6e63;
+            --text-dark: #3e2723;
+            --text-light: #6d4c41;
+            --bg-color: #fdfbf7;
+            --white: #ffffff;
+            --shadow: 0 4px 15px rgba(85, 139, 47, 0.1);
+            --border-radius: 15px;
+            --danger: #e53935;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Vazirmatn', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding-bottom: 100px; /* فضا برای سبد خرید شناور */
+        }
+
+        /* هدر */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-color), #33691e);
+            color: var(--white);
+            padding: 40px 20px 60px;
+            text-align: center;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero h1 { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; position: relative; z-index: 1; }
+        .hero h1 span { color: var(--secondary-color); }
+        .hero p { font-size: 0.95rem; opacity: 0.9; position: relative; z-index: 1; }
+
+        /* بنر کانال */
+        .channel-banner {
+            background: var(--white);
+            margin: -30px 20px 20px;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--shadow);
+            position: relative;
+            z-index: 2;
+            border-top: 4px solid var(--secondary-color);
+        }
+
+        .channel-banner a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* عنوان بخش */
+        .section-title {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            margin: 25px 0 15px;
+            font-weight: 800;
+        }
+
+        /* لیست محصولات */
+        .products-grid {
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .product-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(85, 139, 47, 0.1);
+        }
+
+        .product-icon {
+            font-size: 2rem;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .product-card h4 {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .product-card .price {
+            font-size: 0.85rem;
+            color: var(--primary-color);
+            text-align: center;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        /* کنترل افزودن به سبد خرید */
+        .add-to-cart {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: #f1f8e9;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:active { background: var(--primary-color); color: white; }
+
+        .add-to-cart.added {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* باکس هشدار */
+        .warning-box {
+            background: #fff3e0;
+            margin: 25px 20px;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            border-right: 5px solid var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .warning-box p { font-size: 0.85rem; font-weight: 500; }
+
+        /* دکمه شناور سبد خرید */
+        .floating-cart {
+            position: fixed;
+            bottom: 90px;
+            left: 20px;
+            background: var(--primary-color);
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(85, 139, 47, 0.4);
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+
+        .floating-cart:active { transform: scale(0.95); }
+
+        .floating-cart svg { width: 30px; height: 30px; fill: white; }
+
+        .cart-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+        }
+
+        /* مودال سبد خرید */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: var(--white);
+            width: 100%;
+            max-width: 500px;
+            border-top-left-radius: 25px;
+            border-top-right-radius: 25px;
+            padding: 25px 20px;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+
+        .modal-header h3 { color: var(--primary-color); font-size: 1.1rem; }
+        .close-modal { background: none; border: none; font-size: 1.5rem; color: var(--text-light); cursor: pointer; }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .cart-item-info { display: flex; align-items: center; gap: 10px; }
+        .cart-item-info span { font-size: 1.2rem; }
+        .cart-item-info h5 { font-size: 0.9rem; font-weight: 600; }
+        .cart-item-info .item-price { font-size: 0.8rem; color: var(--text-light); }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qty-btn {
+            background: #f1f8e9;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            width: 28px; height: 28px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .qty-btn:active { background: var(--primary-color); color: white; }
+        .item-qty { font-weight: 700; font-size: 0.9rem; width: 20px; text-align: center; }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px dashed #ddd;
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .cart-total .total-price { color: var(--primary-color); font-size: 1.2rem; }
+
+        .checkout-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #25D366, #128C7E);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3);
+        }
+
+        .checkout-btn:active { opacity: 0.9; }
+
+        .empty-cart-msg { text-align: center; color: var(--text-light); padding: 20px; font-size: 0.9rem; }
+
+        /* نوار پایین صفحه */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--white);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 15px;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.1);
+            z-index: 100;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 15px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex: 1;
+            margin: 0 4px;
+            color: white;
+        }
+
+        .action-btn.channel { background: linear-gradient(135deg, var(--secondary-color), #ef6c00); }
+        .action-btn svg { width: 20px; height: 20px; fill: white; }
+
+        /* ریسپانسیو */
+        @media (min-width: 768px) {
+            .products-grid { grid-template-columns: repeat(4, 1fr); max-width: 900px; margin: 0 auto; }
+            .bottom-bar { max-width: 500px; left: 50%; transform: translateX(-50%); border-radius: 20px; bottom: 20px; }
+            .floating-cart { left: calc(50% - 250px + 20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <h1>🌿 محصولات خانگی و ارگانیک <br><span>خانم داودی</span></h1>
+        <p>سالم، باکیفیت و تهیه‌شده با عشق</p>
+    </header>
+
+    <div class="channel-banner">
+        <a href="https://eitaa.com/joinchat/1228670327Cbfcc609001" target="_blank">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="var(--primary-color)"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6Z"/></svg>
+            عضویت در کانال ایتا برای تخفیف‌های ویژه
+        </a>
+    </div>
+
+    <h2 class="section-title">منوی محصولات</h2>
+    <div class="products-grid" id="productsGrid">
+        <!-- محصولات به صورت داینامیک توسط جاوااسکریپت اضافه می‌شوند -->
+    </div>
+
+    <div class="warning-box">
+        <span style="font-size: 1.8rem;">⏳</span>
+        <p>بقیه محصولات باید <strong>حداقل یک روز قبل</strong> سفارش بدید تا آماده کنم 😊</p>
+    </div>
+
+    <!-- دکمه شناور سبد خرید -->
+    <div class="floating-cart" id="floatingCart" onclick="toggleCart()">
+        <svg viewBox="0 0 24 24"><path d="M17,18C15.89,18 15,18.89 15,20A2,2 0 0,0 17,22A2,2 0 0,0 19,20C19,18.89 18.1,18 17,18M1,2V4H3L6.6,11.59L5.24,14.04C5.09,14.32 5,14.65 5,15A2,2 0 0,0 7,17H19V15H7.42A0.25,0.25 0 0,1 7.17,14.75C7.17,14.7 7.18,14.66 7.2,14.63L8.1,13H15.55C16.3,13 16.96,12.58 17.3,11.97L20.88,5.5C20.95,5.34 21,5.17 21,5A1,1 0 0,0 20,4H5.21L4.27,2M7,18C5.89,18 5,18.89 5,20A2,2 0 0,0 7,22A2,2 0 0,0 9,20C9,18.89 8.1,18 7,18Z"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+    </div>
+
+    <!-- مودال سبد خرید -->
+    <div class="modal-overlay" id="cartModal" onclick="closeCart(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3>🛒 سبد خرید شما</h3>
+                <button class="close-modal" onclick="toggleCart()">×</button>
+            </div>
+            <div id="cartItemsContainer">
+                <!-- آیتم‌های سبد اینجا نمایش داده می‌شوند -->
+            </div>
+            <div class="cart-total">
+                <span>جمع کل:</span>
+                <span class="total-price" id="cartTotalPrice">۰ تومان</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">
+                ✅ ثبت و ارسال سفارش (واتساپ)
+            </button>
+        </div>
+    </div>
+
+    <!-- نوار پایین صفحه -->
+    <div class="bottom-bar">
+        <a href="https://eitaa.com/joinchat/1228670327Cbfcc609001" target="_blank" class="action-btn channel">
+            <svg viewBox="0 0 24 24"><path d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6Z"/></svg>
+            عضویت در کانال
+        </a>
+    </div>
+
+    <script>
+        // دیتابیس محصولات (قیمت‌ها به تومان)
+        const products = [
+            { id: 1, name: "پیازداغ", price: 120000, icon: "🧅" },
+            { id: 2, name: "مربا", price: 95000, icon: "🍓" },
+            { id: 3, name: "مربای سیب", price: 90000, icon: "🍎" },
+            { id: 4, name: "مربای هویج", price: 85000, icon: "🥕" },
+            { id: 5, name: "انواع ترشی", price: 70000, icon: "🫙" },
+            { id: 6, name: "شور", price: 65000, icon: "🥒" },
+            { id: 7, name: "ترشی گوجه", price: 75000, icon: "🍅" },
+            { id: 8, name: "عسل باموم", price: 250000, icon: "🍯" },
+            { id: 9, name: "عسل گون", price: 220000, icon: "🍯" },
+            { id: 10, name: "عسل چهل گیاه", price: 280000, icon: "🍯" },
+            { id: 11, name: "خیارشور", price: 60000, icon: "🥒" },
+            { id: 12, name: "سبزیجات خشک", price: 80000, icon: "🌿" },
+            { id: 13, name: "روغن محلی", price: 300000, icon: "🫗" },
+            { id: 14, name: "رب انار", price: 150000, icon: "🍷" },
+            { id: 15, name: "سبزی قرمه", price: 55000, icon: "🌱" },
+            { id: 16, name: "هل", price: 110000, icon: "🌺" }
+        ];
+
+        let cart = {}; // { productId: quantity }
+
+        // فرمت قیمت به تومان با اعداد فارسی
+        const formatPrice = (price) => {
+            return price.toLocaleString('fa-IR') + ' تومان';
+        };
+
+        // رندر محصولات
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-icon">${product.icon}</div>
+                    <h4>${product.name}</h4>
+                    <div class="price">${formatPrice(product.price)}</div>
+                    <button class="add-to-cart" id="btn-${product.id}" onclick="addToCart(${product.id})">
+                        <span>+</span> افزودن
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        // افزودن به سبد
+        function addToCart(id) {
+            if (cart[id]) {
+                cart[id]++;
+            } else {
+                cart[id] = 1;
+            }
+            updateUI();
+            
+            // افکت دکمه
+            const btn = document.getElementById(`btn-${id}`);
+            btn.classList.add('added');
+            btn.innerHTML = '<span>✓</span> اضافه شد';
+            setTimeout(() => {
+                btn.classList.remove('added');
+                btn.innerHTML = '<span>+</span> افزودن';
+            }, 1000);
+        }
+
+        // تغییر تعداد
+        function changeQty(id, change) {
+            if (cart[id]) {
+                cart[id] += change;
+                if (cart[id] <= 0) {
+                    delete cart[id];
+                }
+            }
+            updateUI();
+        }
+
+        // به‌روزرسانی رابط کاربری
+        function updateUI() {
+            // به‌روزرسانی شمارنده سبد
+            const totalItems = Object.values(cart).reduce((a, b) => a + b, 0);
+            document.getElementById('cartCount').innerText = totalItems.toLocaleString('fa-IR');
+
+            // رندر آیتم‌های داخل سبد
+            const container = document.getElementById('cartItemsContainer');
+            const cartKeys = Object.keys(cart);
+
+            if (cartKeys.length === 0) {
+                container.innerHTML = '<div class="empty-cart-msg">سبد خرید شما خالی است.</div>';
+                document.getElementById('cartTotalPrice').innerText = '۰ تومان';
+                return;
+            }
+
+            let totalPrice = 0;
+            container.innerHTML = cartKeys.map(id => {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                totalPrice += product.price * qty;
+                return `
+                    <div class="cart-item">
+                        <div class="cart-item-info">
+                            <span>${product.icon}</span>
+                            <div>
+                                <h5>${product.name}</h5>
+                                <div class="item-price">${formatPrice(product.price)}</div>
+                            </div>
+                        </div>
+                        <div class="cart-item-controls">
+                            <button class="qty-btn" onclick="changeQty(${id}, -1)">-</button>
+                            <span class="item-qty">${qty.toLocaleString('fa-IR')}</span>
+                            <button class="qty-btn" onclick="changeQty(${id}, 1)">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('cartTotalPrice').innerText = formatPrice(totalPrice);
+        }
+
+        // باز/بسته کردن مودال
+        function toggleCart() {
+            const modal = document.getElementById('cartModal');
+            modal.classList.toggle('active');
+        }
+
+        // بستن مودال با کلیک بیرون
+        function closeCart(event) {
+            if (event.target.id === 'cartModal') {
+                toggleCart();
+            }
+        }
+
+        // نهایی‌سازی سفارش و ارسال به واتساپ
+        function checkout() {
+            const cartKeys = Object.keys(cart);
+            if (cartKeys.length === 0) {
+                alert('سبد خرید شما خالی است!');
+                return;
+            }
+
+            let message = "سلام خانم داودی 🌿\nسفارش من به شرح زیر است:\n\n";
+            let totalPrice = 0;
+
+            cartKeys.forEach(id => {
+                const product = products.find(p => p.id == id);
+                const qty = cart[id];
+                const itemTotal = product.price * qty;
+                totalPrice += itemTotal;
+                message += `▪️ ${product.name} - تعداد: ${qty} - ${formatPrice(itemTotal)}\n`;
+            });
+
+            message += `\n💰 جمع کل: ${formatPrice(totalPrice)}\n\n`;
+            message += "لطفاً سفارش من را تایید کنید. ممنون 🌹";
+
+            // شماره واتساپ فروشنده را اینجا وارد کنید (با پیش‌شماره 98)
+            const phone = "989123456789"; // تغییر دهید به شماره واقعی
+            const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+            
+            window.open(url, '_blank');
+            
+            // پاک کردن سبد بعد از ثبت (اختیاری)
+            // cart = {};
+            // updateUI();
+            // toggleCart();
+        }
+
+        // اجرای اولیه
+        renderProducts();
+        updateUI();
+    </script>
+</body>
+</html>
